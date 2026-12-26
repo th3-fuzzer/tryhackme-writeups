@@ -140,7 +140,7 @@ O arquivo é reconhecido como um executável `ELF 64-bit LSB executable, x86-64,
 
 O objetivo do jogo é empurrar as caixas (`A`, `B`, `C`, `D`) para os tiles de letras em ordem crescente da esquerda para a direita. Ao concluir o tabuleiro, a sequência de letras revela a flag:
 
-> **Flag:** `[CENSURADO — formato XXX-XXXXX]`
+
 
 ![Tela final com a flag (CENSURAR antes de publicar)](images/08-flag.png)
 
