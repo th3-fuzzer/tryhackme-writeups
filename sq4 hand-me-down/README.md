@@ -1,8 +1,8 @@
 ﻿# TryHackMe — SQ4: Hand-Me-Down
 
-**Difficulty:** Medium  
-**Category:** Windows Reverse Engineering  
-**Target:** `TBL-JUMP-01` (`10.144.180.138`)
+- **Difficulty:** Medium
+- **Category:** Windows Reverse Engineering
+- **Target:** `TBL-JUMP-01` (`10.144.180.138`)
 
 ## 1. Reconhecimento inicial
 
@@ -17,7 +17,7 @@
 
 ![Estrutura em ProgramData](images/02-programdata-dump.png)
 
-- Leitura da string em UTF-16LE no offset 1:
+- Como o texto em UTF-16LE estava desalinhado em um byte ímpar dentro do dump (impedindo a busca simples), a leitura foi feita testando os offsets `0` e `1`:
 
 ```powershell
 $p = "C:\ProgramData\Timberline Systems\Device Health\crashdumps\svchost.exe.4392.dmp"
@@ -35,7 +35,7 @@ foreach ($o in 0,1) {
 ## 3. Ativação do modo debug
 
 - Criação do arquivo `C:\ProgramData\Timberline Systems\Device Health\logs\TDHADEBUG.log`.
-- O processo `TimberlineHealthTray.exe` reiniciou com o argumento `/debug`.
+- O processo `TimberlineHealthTray.exe` reiniciou automaticamente com o argumento `/debug` (esse gatilho foi identificado na análise do comportamento do serviço/binário ao verificar a pasta `logs`).
 
 ![Ativação do modo debug](images/04-debug-mode.png)
 
@@ -43,13 +43,19 @@ foreach ($o in 0,1) {
 
 - Inspeção no System Informer mostrou o handle herdado do processo pai `svchost.exe` com `Full control`.
 
-![Handle herdada - instância 1](images/05-handle-herdada-1.png)
+![Handle herdado - instância 1](images/05-handle-herdada-1.png)
 
-- Nova instância (PID 4812) com handle `572` para `svchost.exe` (PID 2316):
+- Em uma nova sessão (após reinício da máquina/serviço, por isso os PIDs mudaram de `4988`/`2240` para `4812`/`2316`), o handle `572` aponta para `svchost.exe` (PID `2316`). Como `svchost.exe` roda como `SYSTEM` e o handle tem `Full control`, um processo de baixo privilégio consegue reutilizá-lo para herdar esse contexto privilegiado:
 
-![Handle herdada - instância 2](images/06-handle-herdada-2.png)
+![Handle herdado - instância 2](images/06-handle-herdada-2.png)
 
 ## 5. Script e resultado (Flag 2)
+
+Resumo do que o `spoaf.ps1` faz (lembre-se de ajustar os PIDs `4812` e `2316`, pois eles mudam a cada sessão):
+
+1. Enumera os handles abertos no sistema via `NtQuerySystemInformation(64)`.
+2. Duplica o handle de `Full control` do `svchost.exe` herdado pelo `TimberlineHealthTray.exe` usando `DuplicateHandle`.
+3. Cria um novo processo filho herdando o `svchost.exe` como processo pai (`PROC_THREAD_ATTRIBUTE_PARENT_PROCESS`), executando comandos como `SYSTEM`.
 
 <details>
 <summary>Ver script completo (spoaf.ps1)</summary>
@@ -289,10 +295,13 @@ Get-Content C:\Users\testuser\root_flag.txt
 </details>
 
 
+Abaixo, um trecho do script utilizado para validar a execução:
+
 ![Trecho do script](images/07-spoaf-script.png)
 
-![Resultado final e Flag 2](images/08-exploit-flag2.png)
+Por fim, a saída no PowerShell confirmando o arquivo encontrado e a leitura final (censurada para evitar spoiler):
 
+![Resultado final e Flag 2](images/08-exploit-flag2.png)
 
 
 ## 6. Lições aprendidas e mitigação
