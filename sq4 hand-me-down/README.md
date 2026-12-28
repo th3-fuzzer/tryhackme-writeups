@@ -31,12 +31,6 @@ foreach ($o in 0,1) {
 
 ![Flag 1 no crash dump](images/03-flag1-crashdump.png)
 
-<details>
-<summary>Ver Flag 1</summary>
-
-
-
-</details>
 
 ## 3. Ativação do modo debug
 
@@ -299,12 +293,7 @@ Get-Content C:\Users\testuser\root_flag.txt
 
 ![Resultado final e Flag 2](images/08-exploit-flag2.png)
 
-<details>
-<summary>Ver Flag 2</summary>
 
-
-
-</details>
 
 ## 6. Lições aprendidas e mitigação
 
