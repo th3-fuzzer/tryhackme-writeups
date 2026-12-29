@@ -1,4 +1,4 @@
-﻿# TryHackMe — SQ5: Silent Night
+# TryHackMe — SQ5: Silent Night
 
 - **Platform:** TryHackMe ([sq5-silent-night-h2rt6drm](https://tryhackme.com/room/sq5-silent-night-h2rt6drm))
 - **Category:** Memory Forensics, Windows Reverse Engineering & Network Analysis
@@ -94,6 +94,10 @@ Entre os domínios legítimos, destacou-se o pacote `14238` com destino a `192.1
 Seguindo o fluxo TCP (`tcp.stream == 84`), inspecionamos o certificado TLS do servidor (pacote `14240`), contendo o *subject* relacionado a `Cypher Creek Supply Depot` / `silent-night.thm` e sua chave pública RSA.
 
 ![Certificado TLS no Wireshark](images/11-wireshark-certificado.png)
+
+No mesmo fluxo TCP, o pacote `14244` (`192.168.1.141` → `10.0.0.15`) traz uma resposta JSON (`application/json`) contendo os campos `depot`, `manifest`, `cipher`, `key`, `encoding` e o valor cifrado em `sealed`:
+
+![JSON com campo sealed no Wireshark](images/11b-wireshark-sealed-json.webp)
 
 ## 6. Descriptografia RC4 e flag final
 
